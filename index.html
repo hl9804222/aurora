@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>極光之旅 AURORA TOURS｜北極圈頂級極光探險專家</title>
+  <meta name="description" content="從亞熱帶台灣啟航，跨越八千公里直抵北極圈。極光之旅 Aurora Tours 專營冰島、挪威、芬蘭、阿拉斯加深度極光探險與極光攝影團。" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#040812',
+            arctic: '#081226',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Cinzel"', '"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #040812;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: #f1f5f9;
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Lightweight Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040812;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 9999px;
+    }
+
+    /* WebGL Canvas: Scaled up smoothly by GPU compositor without heavy DPR overhead */
+    #aurora-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Circular Brand Crest Framing for the Uploaded Logo */
+    .emblem-ring {
+      position: relative;
+      border-radius: 9999px;
+      background: #081226;
+      border: 2px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .emblem-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9999px;
+      transform: scale(1.36);
+    }
+
+    /* High-Performance Surface Cards (Replaced heavy backdrop-filter blur with crisp translucent gradients) */
+    .surface-card {
+      background: linear-gradient(160deg, rgba(12, 24, 48, 0.92), rgba(6, 12, 26, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .surface-card-gold {
+      background: linear-gradient(150deg, rgba(15, 30, 58, 0.95), rgba(5, 10, 22, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-bar-bg {
+      background: rgba(5, 11, 24, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Static High-Legibility Aurora Gradient Text (No continuous repaint animation) */
+    .aurora-gradient-text {
+      background: linear-gradient(110deg, #ffffff 5%, #34d399 45%, #38bdf8 75%, #c084fc 98%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* GPU-Accelerated Airplane Marker */
+    #airplane-marker {
+      will-change: transform;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-3.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between nav-bar-bg rounded-full px-4 sm:px-6 py-2">
+      <!-- Brand Logo & Name -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="emblem-ring w-10 h-10 sm:w-11 sm:h-11 shrink-0">
+          <img
+            src="Gemini_Generated_Image_mou1jomou1jomou1.jpg"
+            alt="極光之旅 Aurora Tours 品牌徽章"
+            class="emblem-img"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center text-amber-400 font-bold text-xs\'>極光</div>';"
+          />
+        </div>
+        <div>
+          <div class="font-serif font-bold text-base sm:text-lg tracking-wider text-white group-hover:text-emerald-300 transition-colors">
+            極光之旅
+          </div>
+          <div class="font-display text-[10px] tracking-[0.22em] text-amber-400/90 uppercase hidden sm:block">
+            Aurora Tours
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#flight-journey" class="hover:text-emerald-300 transition-colors">極光航線</a>
+        <a href="#brand-story" class="hover:text-emerald-300 transition-colors">品牌故事</a>
+        <a href="#expeditions" class="hover:text-emerald-300 transition-colors">開團種類</a>
+        <a href="#schedule-location" class="hover:text-emerald-300 transition-colors">開團時間與地址</a>
+      </nav>
+
+      <!-- Primary Action Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          onclick="openBookingModal()"
+          class="bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full transition-transform active:scale-95 flex items-center gap-2 cursor-pointer"
+        >
+          <i class="fa-solid fa-compass"></i>
+          <span>立即訂位參加</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-btn"
+          aria-label="開啟選單"
+          class="md:hidden w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-200 hover:text-emerald-300"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-2 nav-bar-bg rounded-2xl p-4 flex flex-col gap-2 text-sm text-slate-200">
+      <a href="#flight-journey" class="mobile-nav-link py-2 px-3 rounded-xl hover:bg-white/5">一鏡到底：台灣直飛極光圈</a>
+      <a href="#brand-story" class="mobile-nav-link py-2 px-3 rounded-xl hover:bg-white/5">品牌故事與初心</a>
+      <a href="#expeditions" class="mobile-nav-link py-2 px-3 rounded-xl hover:bg-white/5">四大主題開團種類</a>
+      <a href="#schedule-location" class="mobile-nav-link py-2 px-3 rounded-xl hover:bg-white/5">台北旗艦門市與開團時間</a>
+    </div>
+  </header>
+
+  <!-- ==================== 1. HERO SECTION (LIGHTWEIGHT 60FPS WEBGL AURORA) ==================== -->
+  <section id="hero" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden pt-24 pb-16 px-4">
+    <!-- Lightweight WebGL Aurora Borealis Canvas (Auto-pauses when scrolled out of view) -->
+    <canvas id="aurora-canvas"></canvas>
+
+    <!-- Bottom Fade Gradient -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-obsidian to-transparent z-10"></div>
+
+    <!-- Hero Foreground Content -->
+    <div class="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center">
+      <!-- Brand Emblem Badge -->
+      <div class="relative mb-6">
+        <div class="emblem-ring w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 mx-auto">
+          <img
+            src="Gemini_Generated_Image_mou1jomou1jomou1.jpg"
+            alt="極光之旅 Northern Lights Expedition 圓形羅盤徽章"
+            class="emblem-img"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'w-full h-full flex flex-col items-center justify-center text-amber-300 p-2\'><span class=\'font-serif font-bold text-lg\'>極光之旅</span><span class=\'text-[10px] tracking-widest\'>AURORA TOURS</span></div>';"
+          />
+        </div>
+      </div>
+
+      <!-- Subtitle Tag -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/85 border border-emerald-400/35 text-emerald-300 text-xs sm:text-sm tracking-widest uppercase mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>NORTHERN LIGHTS EXPEDITION · 2026–2027 極光季預約開放</span>
+      </div>
+
+      <!-- Main Hero Headline -->
+      <h1 class="font-serif font-black text-4xl sm:text-6xl md:text-7xl tracking-tight leading-tight mb-5">
+        <span class="block text-white">跨越北緯 66.5 度</span>
+        <span class="block aurora-gradient-text mt-1">仰望歐若拉的永恆之舞</span>
+      </h1>
+
+      <!-- Description -->
+      <p class="max-w-2xl text-slate-200 text-base sm:text-lg md:text-xl font-normal leading-relaxed mb-9 px-2">
+        從亞熱帶台灣啟航，深入冰島冰川、挪威峽灣、芬蘭雪林與阿拉斯加極地。
+        由極光追獵專家領航，在無光害的極夜星空下見證一生必看的翡翠光幕。
+      </p>
+
+      <!-- Hero CTA Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+        <button
+          onclick="openBookingModal()"
+          class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-base sm:text-lg transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-3 cursor-pointer"
+        >
+          <span>立即訂位參加</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <a
+          href="#flight-journey"
+          class="w-full sm:w-auto px-7 py-4 rounded-full surface-card hover:border-emerald-400/40 text-white font-medium text-base transition-colors flex items-center justify-center gap-2.5"
+        >
+          <i class="fa-solid fa-plane-departure text-amber-400"></i>
+          <span>向下捲動：開啟極光航程</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 text-slate-300 text-xs">
+      <span class="tracking-widest uppercase text-[10px]">Scroll to Fly</span>
+      <i class="fa-solid fa-chevron-down text-emerald-400"></i>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ONE-SHOT SCROLL FLIGHT JOURNEY (一鏡到底 · GPU 60FPS) ==================== -->
+  <section id="flight-journey" class="relative bg-obsidian">
+    <!-- Scroll Track (340vh) -->
+    <div id="flight-scroll-track" class="relative h-[340vh] w-full">
+      <!-- Sticky Viewport Stage -->
+      <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-[#050c1d]">
+
+        <!-- Lightweight CSS Radial Ambient Background -->
+        <div class="absolute inset-0 pointer-events-none"
+             style="background: radial-gradient(circle at 75% 20%, rgba(16,185,129,0.16), transparent 48%), radial-gradient(circle at 22% 82%, rgba(212,175,55,0.12), transparent 42%);">
+        </div>
+
+        <!-- Top Telemetry HUD Bar -->
+        <div class="absolute top-20 sm:top-24 left-4 right-4 sm:left-8 sm:right-8 z-30 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+          <div class="surface-card rounded-2xl px-4 py-2.5 flex items-center gap-4">
+            <div>
+              <div class="text-[10px] uppercase tracking-widest text-slate-400">航程進度 FLIGHT PROGRESS</div>
+              <div class="font-display text-sm sm:text-base font-bold text-emerald-300" id="hud-route">TPE 台北桃園 → 準備起飛</div>
+            </div>
+            <div class="h-7 w-px bg-white/10"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-widest text-slate-400">目前緯度 LATITUDE</div>
+              <div class="font-mono text-sm sm:text-base font-bold text-amber-300" id="hud-lat">25.07° N</div>
+            </div>
+            <div class="hidden sm:block h-7 w-px bg-white/10"></div>
+            <div class="hidden sm:block">
+              <div class="text-[10px] uppercase tracking-widest text-slate-400">極光預測 KP INDEX</div>
+              <div class="font-mono text-sm sm:text-base font-bold text-purple-300" id="hud-kp">KP 2.0 (低緯度)</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="surface-card rounded-full px-4 py-2 flex items-center gap-3">
+            <span class="text-xs text-slate-300 font-medium">飛行距離</span>
+            <div class="w-24 sm:w-36 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="flight-progress-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-emerald-400 to-purple-400 rounded-full"></div>
+            </div>
+            <span id="hud-km" class="font-mono text-xs text-emerald-300 w-16 text-right">0 km</span>
+          </div>
+        </div>
+
+        <!-- Crisp Vector World Arc & Great-Circle Flight Path -->
+        <svg id="flight-map-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" class="w-full h-full max-w-7xl mx-auto z-10">
+          <defs>
+            <linearGradient id="flightPathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d4af37" />
+              <stop offset="50%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#a855f7" />
+            </linearGradient>
+
+            <radialGradient id="auroraOvalGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+              <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#050c1d" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Northern Hemisphere Grid Arcs -->
+          <circle cx="650" cy="430" r="460" fill="#08142b" fill-opacity="0.65" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+          <ellipse cx="650" cy="430" rx="458" ry="160" fill="none" stroke="rgba(255,255,255,0.06)" stroke-dasharray="6 6" />
+          <ellipse cx="650" cy="310" rx="410" ry="125" fill="none" stroke="rgba(255,255,255,0.07)" stroke-dasharray="4 6" />
+
+          <!-- Arctic Circle 66.5°N Line -->
+          <ellipse cx="650" cy="195" rx="320" ry="85" fill="none" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="8 6" />
+          <text x="915" y="182" fill="#34d399" font-size="12" font-family="monospace">ARCTIC CIRCLE 66.5°N</text>
+
+          <!-- Aurora Oval Zone -->
+          <ellipse cx="760" cy="155" rx="340" ry="110" fill="url(#auroraOvalGlow)" />
+
+          <!-- Stylized Continents Silhouettes -->
+          <path d="M 190 540 Q 240 490 290 510 T 380 460 T 490 420 T 620 350 T 730 260 L 790 210 L 860 230 L 820 310 L 710 380 L 580 450 L 420 530 L 250 580 Z"
+                fill="rgba(30, 58, 108, 0.32)" stroke="rgba(148, 163, 184, 0.18)" stroke-width="1.2" />
+          <path d="M 740 190 Q 775 155 815 170 T 860 205 L 810 235 L 755 220 Z"
+                fill="rgba(16, 185, 129, 0.2)" stroke="rgba(52, 211, 153, 0.38)" stroke-width="1.2" />
+          <ellipse cx="660" cy="182" rx="28" ry="14" fill="rgba(16, 185, 129, 0.25)" stroke="rgba(52, 211, 153, 0.45)" />
+          <path d="M 960 155 Q 1020 135 1070 165 L 1045 205 L 975 190 Z"
+                fill="rgba(139, 92, 246, 0.22)" stroke="rgba(167, 139, 250, 0.42)" />
+
+          <!-- Base Dashed Route -->
+          <path
+            d="M 230 565 C 330 430, 490 310, 660 185 C 730 140, 815 155, 845 175 C 910 145, 985 150, 1030 172"
+            fill="none"
+            stroke="rgba(255,255,255,0.18)"
+            stroke-width="2.5"
+            stroke-dasharray="7 7"
+          />
+
+          <!-- Active Illuminated Flight Path -->
+          <path
+            id="flight-route-active"
+            d="M 230 565 C 330 430, 490 310, 660 185 C 730 140, 815 155, 845 175 C 910 145, 985 150, 1030 172"
+            fill="none"
+            stroke="url(#flightPathGrad)"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          />
+
+          <!-- Waypoint 1: Taiwan (Taoyuan TPE) -->
+          <g transform="translate(230, 565)">
+            <circle r="12" fill="#d4af37" fill-opacity="0.25" />
+            <circle r="6.5" fill="#d4af37" stroke="#040812" stroke-width="2" />
+            <text x="-15" y="28" fill="#f3d98b" font-size="14" font-weight="bold">🇹🇼 台灣桃園 (TPE)</text>
+            <text x="-15" y="45" fill="#94a3b8" font-size="11">25.07°N · 夢想啟航點</text>
+          </g>
+
+          <!-- Waypoint 2: Siberia -->
+          <g id="wp-mid" style="opacity: 0.35; transition: opacity 0.25s;" transform="translate(465, 335)">
+            <circle r="6" fill="#38bdf8" stroke="#040812" stroke-width="2" />
+            <text x="14" y="4" fill="#bae6fd" font-size="13" font-weight="bold">西伯利亞極地高空航道</text>
+            <text x="14" y="20" fill="#94a3b8" font-size="11">58.0°N · 跨越歐亞大陸</text>
+          </g>
+
+          <!-- Waypoint 3: Iceland -->
+          <g id="wp-iceland" style="opacity: 0.35; transition: opacity 0.25s;" transform="translate(660, 185)">
+            <circle r="11" fill="#10b981" fill-opacity="0.25" />
+            <circle r="6.5" fill="#34d399" stroke="#040812" stroke-width="2" />
+            <text x="-85" y="-18" fill="#6ee7b7" font-size="13" font-weight="bold">🇮🇸 冰島 雷克雅維克</text>
+            <text x="-85" y="-3" fill="#cbd5e1" font-size="10">64.14°N · 冰火極光之島</text>
+          </g>
+
+          <!-- Waypoint 4: Tromsø & Lapland -->
+          <g id="wp-nordic" style="opacity: 0.35; transition: opacity 0.25s;" transform="translate(845, 175)">
+            <circle r="12" fill="#06b6d4" fill-opacity="0.28" />
+            <circle r="7" fill="#22d3ee" stroke="#040812" stroke-width="2" />
+            <text x="-20" y="26" fill="#67e8f9" font-size="13" font-weight="bold">🇳🇴 挪威特羅姆瑟 & 🇫🇮 芬蘭拉普蘭</text>
+            <text x="-20" y="42" fill="#cbd5e1" font-size="10">69.64°N · 北極光之都</text>
+          </g>
+
+          <!-- Waypoint 5: Fairbanks Alaska -->
+          <g id="wp-alaska" style="opacity: 0.35; transition: opacity 0.25s;" transform="translate(1030, 172)">
+            <circle r="12" fill="#a855f7" fill-opacity="0.3" />
+            <circle r="7" fill="#c084fc" stroke="#040812" stroke-width="2" />
+            <text x="-75" y="-18" fill="#e9d5ff" font-size="13" font-weight="bold">🇺🇸 阿拉斯加 費爾班克斯</text>
+            <text x="-75" y="-3" fill="#cbd5e1" font-size="10">64.83°N · 極光橢圓帶核心</text>
+          </g>
+
+          <!-- Dynamic Airplane Icon Group -->
+          <g id="airplane-marker" transform="translate(230, 565)">
+            <circle r="16" fill="rgba(243, 217, 139, 0.24)" />
+            <path d="M 18 0 L 4 -4 L -8 -16 L -13 -16 L -6 -3 L -15 -2 L -19 -7 L -22 -7 L -20 0 L -22 7 L -19 7 L -15 2 L -6 3 L -13 16 L -8 16 L 4 4 Z"
+                  fill="#fffbeb" stroke="#d4af37" stroke-width="1.2" />
+          </g>
+        </svg>
+
+        <!-- Dynamic Narrative Story Cards -->
+        <div class="absolute bottom-6 sm:bottom-10 left-4 right-4 sm:left-8 sm:right-8 z-30 max-w-7xl mx-auto flex flex-col md:flex-row items-end justify-between gap-4 pointer-events-none">
+          <div class="surface-card-gold rounded-3xl p-5 sm:p-7 max-w-xl pointer-events-auto">
+            <div class="flex items-center gap-2.5 text-amber-400 text-xs font-bold tracking-widest uppercase mb-2">
+              <span id="stage-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30">STAGE 01 / 04 · 啟程</span>
+              <span id="stage-distance">航程 0 KM · 台北桃園機場 TPE</span>
+            </div>
+            <h3 id="stage-title" class="font-serif font-bold text-xl sm:text-2xl text-white mb-2">
+              從溫暖的台灣島嶼出發，向北極星航行
+            </h3>
+            <p id="stage-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              背上行囊，告別亞熱帶的潮濕夜色。極光之旅專業領隊已為您備妥極地防寒裝備清單與最佳轉機銜接，飛機正爬升進入平流層，朝向北緯 66.5 度極光帶邁進。
+            </p>
+          </div>
+
+          <div class="surface-card rounded-3xl p-5 border border-emerald-400/35 max-w-sm pointer-events-auto">
+            <div class="text-xs text-emerald-300 font-semibold mb-1">直達極光橢圓帶 (Auroral Oval)</div>
+            <p class="text-xs sm:text-sm text-slate-300 mb-3">四大極光聖地直飛與轉機全包式規劃，免除自駕雪地風險。</p>
+            <button
+              onclick="openBookingModal()"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>預約 2026–2027 極光席次</span>
+              <i class="fa-solid fa-ticket"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. BRAND STORY SECTION (品牌故事) ==================== -->
+  <section id="brand-story" class="relative py-24 sm:py-32 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+        <!-- Left: Uploaded Emblem Centerpiece -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="p-6 sm:p-8 surface-card-gold rounded-[2.5rem] w-full max-w-md flex flex-col items-center text-center">
+            <div class="w-56 h-56 sm:w-64 sm:h-64 emblem-ring mb-6">
+              <img
+                src="Gemini_Generated_Image_mou1jomou1jomou1.jpg"
+                alt="極光之旅 Aurora Tours 品牌故事徽章"
+                class="emblem-img"
+                onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center text-amber-300 font-serif font-bold text-2xl\'>極光之旅</div>';"
+              />
+            </div>
+
+            <div class="font-display text-xs tracking-[0.28em] text-amber-400 uppercase mb-1">
+              NORTHERN LIGHTS EXPEDITION
+            </div>
+            <div class="font-serif font-bold text-xl text-white mb-3">
+              羅盤所指，即是光之所在
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              徽章中的北極星與黃金羅盤象徵精準的極光氣象判讀；雪山、針葉林與營帳，代表我們深入無光害荒野、為旅人守候整夜極光的初心。
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Brand Narrative & Core Pillars -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 text-amber-400 text-xs font-bold tracking-[0.25em] uppercase mb-3">
+            <i class="fa-solid fa-star-of-life"></i>
+            <span>OUR BRAND STORY · 品牌故事</span>
+          </div>
+
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-white leading-tight mb-6">
+            把台灣旅人的仰望，<br />
+            <span class="text-emerald-400">化為極圈雪原上的真實感動</span>
+          </h2>
+
+          <div class="space-y-4 text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
+            <p>
+              「極光之旅（Aurora Tours）」誕生於一群熱愛極地天文與自然探險的台灣領隊之手。我們深知，對於身處北回歸線上的台灣旅人而言，飛越八千公里追尋極光，往往是一生一次的夢想清單。
+            </p>
+            <p>
+              不同於傳統走馬看花的趕路行程，我們結合<strong class="text-white font-semibold">即時太陽風暴與雲層衛星監測</strong>、在地極地追光車隊，以及專為台灣旅客設計的中文專業領隊與極光人像攝影指導，讓您不必在零下二十度的寒風中盲目等待，而是以最從容、安全且溫暖的方式，與歐若拉女神相遇。
+            </p>
+          </div>
+
+          <!-- 3 Key Brand Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="surface-card rounded-2xl p-5 border-l-2 border-emerald-400">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-emerald-300 mb-1">94.8%</div>
+              <div class="text-sm font-bold text-white mb-1">歷年成功追光率</div>
+              <p class="text-xs text-slate-400">跨國追光車隊動態調整路線，避開雲層覆蓋區。</p>
+            </div>
+
+            <div class="surface-card rounded-2xl p-5 border-l-2 border-amber-400">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mb-1">16 人</div>
+              <div class="text-sm font-bold text-white mb-1">精緻小團上限</div>
+              <p class="text-xs text-slate-400">保留充足極地車廂空間與每位團員的專屬攝影指導。</p>
+            </div>
+
+            <div class="surface-card rounded-2xl p-5 border-l-2 border-purple-400">
+              <div class="font-display text-2xl sm:text-3xl font-bold text-purple-300 mb-1">100%</div>
+              <div class="text-sm font-bold text-white mb-1">極地防寒裝備支援</div>
+              <p class="text-xs text-slate-400">出發前台北旗艦店行前說明，免費借用極地防寒連身衣。</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. EXPEDITION TIERS (開團種類) ==================== -->
+  <section id="expeditions" class="relative py-24 px-4 sm:px-8 bg-[#060f22]">
+    <div class="max-w-7xl mx-auto">
+      <!-- Section Header -->
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold tracking-[0.25em] uppercase mb-3">
+          <i class="fa-solid fa-snowflake"></i>
+          <span>CURATED EXPEDITIONS · 開團種類</span>
+        </div>
+        <h2 class="font-serif font-bold text-3xl sm:text-4xl md:text-5xl text-white mb-4">
+          四大極光主題探險企劃
+        </h2>
+        <p class="text-slate-400 text-base sm:text-lg">
+          無論您嚮往奢華玻璃屋躺看極光、冰川藍洞健行，或專業極光大片拍攝，我們都為您量身打造最純粹的北極圈旅程。
+        </p>
+      </div>
+
+      <!-- 4 Tour Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+
+        <!-- Tour 1: Iceland -->
+        <article class="surface-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-emerald-400/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                🇮🇸 冰火奇蹟 · 最受歡迎
+              </span>
+              <span class="text-xs font-mono text-slate-400">10 天 7 夜 · 台北出發</span>
+            </div>
+
+            <h3 class="font-serif font-bold text-2xl text-white mb-3">
+              冰島極光冰川藍洞探險團
+            </h3>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              沿著南岸一號公路深入傑古沙龍冰河湖與黑沙灘，白天走進千年瓦特納冰川藍冰洞，夜晚入住遠離城鎮光害的極光設計旅宿。
+            </p>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-6">
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-emerald-400"></i>
+                <span>連續 5 晚高機率極光守候＋專業極地超級吉普追光</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-emerald-400"></i>
+                <span>藍湖溫泉 VIP 禮遇與黃金圈地熱奇景全覽</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-emerald-400"></i>
+                <span>隨團攝影師免費提供極光與旅人合拍精修照</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-slate-400">早鳥全包優惠價</div>
+              <div class="font-display text-2xl font-bold text-amber-300">NT$ 168,000 <span class="text-xs font-sans text-slate-400 font-normal">起/人</span></div>
+            </div>
+            <button
+              onclick="openBookingModal('冰島極光冰川藍洞探險團 (10天7夜)')"
+              class="px-5 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/40 font-bold text-sm transition-colors cursor-pointer"
+            >
+              訂位參加此團
+            </button>
+          </div>
+        </article>
+
+        <!-- Tour 2: Finland Glass Igloo -->
+        <article class="surface-card-gold rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-amber-400/60 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                🇫🇮 蜜月首選 · 躺看極光
+              </span>
+              <span class="text-xs font-mono text-slate-400">9 天 6 夜 · 台北出發</span>
+            </div>
+
+            <h3 class="font-serif font-bold text-2xl text-white mb-3">
+              芬蘭拉普蘭玻璃極光屋奢華團
+            </h3>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              入住北極圈內著名的 360 度全景加熱玻璃極光屋，在溫暖被窩中仰望滿天星斗與綠色光幕；搭配哈士奇雪橇、馴鹿莊園與破冰船龍蝦漂浮體驗。
+            </p>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-6">
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-amber-400"></i>
+                <span>保證入住 2 晚拉普蘭頂級玻璃極光屋（含私人桑拿）</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-amber-400"></i>
+                <span>凱米破冰船體驗＋穿著防寒衣漂浮波羅的海冰海</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-amber-400"></i>
+                <span>羅瓦涅米聖誕老人村跨越北極圈官方證書</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-slate-400">早鳥全包優惠價</div>
+              <div class="font-display text-2xl font-bold text-amber-300">NT$ 189,000 <span class="text-xs font-sans text-slate-400 font-normal">起/人</span></div>
+            </div>
+            <button
+              onclick="openBookingModal('芬蘭拉普蘭玻璃極光屋奢華團 (9天6夜)')"
+              class="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+            >
+              訂位參加此團
+            </button>
+          </div>
+        </article>
+
+        <!-- Tour 3: Norway Tromso -->
+        <article class="surface-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-cyan-400/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                🇳🇴 極光之都 · 峽灣攝影
+              </span>
+              <span class="text-xs font-mono text-slate-400">10 天 7 夜 · 台北出發</span>
+            </div>
+
+            <h3 class="font-serif font-bold text-2xl text-white mb-3">
+              挪威特羅姆瑟＆羅浮敦峽灣攝影團
+            </h3>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              前進「北極光之都」特羅姆瑟與世界最美島嶼羅浮敦群島，入住百年紅色漁夫木屋（Rorbuer），捕捉極光倒映在靜謐峽灣與花崗岩雪峰上的絕美倒影。
+            </p>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-6">
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-cyan-400"></i>
+                <span>特羅姆瑟＋羅浮敦群島雙極光核心區深度駐點 6 晚</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-cyan-400"></i>
+                <span>無光害極地遊艇海上追光晚宴＋峽灣出海觀鯨</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-cyan-400"></i>
+                <span>全團提供專業碳纖維腳架借用與夜間手動對焦教學</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-slate-400">早鳥全包優惠價</div>
+              <div class="font-display text-2xl font-bold text-amber-300">NT$ 176,000 <span class="text-xs font-sans text-slate-400 font-normal">起/人</span></div>
+            </div>
+            <button
+              onclick="openBookingModal('挪威特羅姆瑟＆羅浮敦峽灣攝影團 (10天7夜)')"
+              class="px-5 py-2.5 rounded-full bg-cyan-500/20 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border border-cyan-400/40 font-bold text-sm transition-colors cursor-pointer"
+            >
+              訂位參加此團
+            </button>
+          </div>
+        </article>
+
+        <!-- Tour 4: Alaska Fairbanks -->
+        <article class="surface-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between hover:border-purple-400/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-300 border border-purple-400/30">
+                🇺🇸 晴天率最高 · 溫泉極光
+              </span>
+              <span class="text-xs font-mono text-slate-400">8 天 6 夜 · 台北出發</span>
+            </div>
+
+            <h3 class="font-serif font-bold text-2xl text-white mb-3">
+              阿拉斯加費爾班克斯溫泉極光追獵團
+            </h3>
+
+            <p class="text-slate-300 text-sm leading-relaxed mb-5">
+              每年超過 240 天可見極光的「世界極光之都」費爾班克斯！搭乘極光列車穿越雪原，並在珍娜溫泉（Chena Hot Springs）露天暖湯中邊泡湯邊賞極光。
+            </p>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-6">
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-purple-400"></i>
+                <span>連續 4 晚極光觀測木屋＋山頂極光營地熱飲守候</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-purple-400"></i>
+                <span>珍娜溫泉渡假村住宿＋冰雕博物館品嚐冰杯調酒</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i class="fa-solid fa-check text-purple-400"></i>
+                <span>極地冰釣體驗、雪地摩托車與北極圈陸路探險證書</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-slate-400">早鳥全包優惠價</div>
+              <div class="font-display text-2xl font-bold text-amber-300">NT$ 145,000 <span class="text-xs font-sans text-slate-400 font-normal">起/人</span></div>
+            </div>
+            <button
+              onclick="openBookingModal('阿拉斯加費爾班克斯溫泉極光追獵團 (8天6夜)')"
+              class="px-5 py-2.5 rounded-full bg-purple-500/20 hover:bg-purple-400 text-purple-300 hover:text-slate-950 border border-purple-400/40 font-bold text-sm transition-colors cursor-pointer"
+            >
+              訂位參加此團
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. SCHEDULE & OFFICE ADDRESS (開團時間與地址) ==================== -->
+  <section id="schedule-location" class="relative py-24 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+        <!-- Left Column: Departure Schedule (7 cols) -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold tracking-[0.25em] uppercase mb-3">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span>2026–2027 DEPARTURE SCHEDULE · 開團時間表</span>
+          </div>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-white mb-3">
+            極光季精選出發梯次
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base mb-6">
+            太陽黑子極大期餘暉持續發威，2026 冬季至 2027 春季為近年極光爆發黃金窗口。點擊梯次可直接鎖定保留席位。
+          </p>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2 mb-6" id="schedule-filters">
+            <button data-filter="all" class="filter-btn active px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950 transition-colors cursor-pointer">
+              全部航線
+            </button>
+            <button data-filter="iceland" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer">
+              🇮🇸 冰島團
+            </button>
+            <button data-filter="finland" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer">
+              🇫🇮 芬蘭玻璃屋
+            </button>
+            <button data-filter="norway" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer">
+              🇳🇴 挪威峽灣
+            </button>
+            <button data-filter="alaska" class="filter-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer">
+              🇺🇸 阿拉斯加
+            </button>
+          </div>
+
+          <!-- Schedule List -->
+          <div class="space-y-3" id="schedule-list">
+            <!-- Row 1 -->
+            <div data-dest="iceland" class="schedule-item surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-emerald-400/40 transition-colors">
+              <div>
+                <div class="flex items-center gap-2.5 mb-1">
+                  <span class="font-mono text-sm font-bold text-amber-300">2026 / 12 / 18 (五)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-300">已成團 · 餘 4 席</span>
+                </div>
+                <div class="font-serif font-bold text-base sm:text-lg text-white">冰島極光冰川藍洞探險團 (10天7夜)</div>
+                <div class="text-xs text-slate-400 mt-0.5">聖誕跨年極光特別梯次 · 桃園機場集合直轉</div>
+              </div>
+              <button
+                onclick="openBookingModal('冰島極光冰川藍洞探險團 (10天7夜)', '2026-12-18')"
+                class="shrink-0 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                訂位參加
+              </button>
+            </div>
+
+            <!-- Row 2 -->
+            <div data-dest="finland" class="schedule-item surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-amber-400/40 transition-colors">
+              <div>
+                <div class="flex items-center gap-2.5 mb-1">
+                  <span class="font-mono text-sm font-bold text-amber-300">2027 / 01 / 29 (五)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300">農曆春節檔 · 餘 2 席</span>
+                </div>
+                <div class="font-serif font-bold text-base sm:text-lg text-white">芬蘭拉普蘭玻璃極光屋奢華團 (9天6夜)</div>
+                <div class="text-xs text-slate-400 mt-0.5">春節連假出發 · 保證連續 2 晚極光玻璃屋</div>
+              </div>
+              <button
+                onclick="openBookingModal('芬蘭拉普蘭玻璃極光屋奢華團 (9天6夜)', '2027-01-29')"
+                class="shrink-0 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                訂位參加
+              </button>
+            </div>
+
+            <!-- Row 3 -->
+            <div data-dest="norway" class="schedule-item surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-cyan-400/40 transition-colors">
+              <div>
+                <div class="flex items-center gap-2.5 mb-1">
+                  <span class="font-mono text-sm font-bold text-amber-300">2027 / 02 / 14 (日)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/20 text-cyan-300">熱烈報名中 · 餘 6 席</span>
+                </div>
+                <div class="font-serif font-bold text-base sm:text-lg text-white">挪威特羅姆瑟＆羅浮敦峽灣攝影團 (10天7夜)</div>
+                <div class="text-xs text-slate-400 mt-0.5">情人節極光倒影特企 · 雙極地攝影領隊帶隊</div>
+              </div>
+              <button
+                onclick="openBookingModal('挪威特羅姆瑟＆羅浮敦峽灣攝影團 (10天7夜)', '2027-02-14')"
+                class="shrink-0 px-4 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                訂位參加
+              </button>
+            </div>
+
+            <!-- Row 4 -->
+            <div data-dest="alaska" class="schedule-item surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-purple-400/40 transition-colors">
+              <div>
+                <div class="flex items-center gap-2.5 mb-1">
+                  <span class="font-mono text-sm font-bold text-amber-300">2027 / 03 / 12 (五)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-500/20 text-purple-300">春分磁暴季 · 餘 7 席</span>
+                </div>
+                <div class="font-serif font-bold text-base sm:text-lg text-white">阿拉斯加費爾班克斯溫泉極光追獵團 (8天6夜)</div>
+                <div class="text-xs text-slate-400 mt-0.5">春分磁場活耀期 · 珍娜露天溫泉賞極光</div>
+              </div>
+              <button
+                onclick="openBookingModal('阿拉斯加費爾班克斯溫泉極光追獵團 (8天6夜)', '2027-03-12')"
+                class="shrink-0 px-4 py-2 rounded-full bg-purple-400 hover:bg-purple-300 text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                訂位參加
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Taiwan Flagship Office Address & Consultation Info (5 cols) -->
+        <div class="lg:col-span-5">
+          <div class="surface-card-gold rounded-3xl p-6 sm:p-8 sticky top-28">
+            <div class="flex items-center gap-3.5 mb-6">
+              <div class="emblem-ring w-14 h-14 shrink-0">
+                <img
+                  src="Gemini_Generated_Image_mou1jomou1jomou1.jpg"
+                  alt="極光之旅 台北旗艦諮詢沙龍"
+                  class="emblem-img"
+                />
+              </div>
+              <div>
+                <div class="text-xs text-amber-400 font-bold tracking-widest uppercase">FLAGSHIP SALON</div>
+                <h3 class="font-serif font-bold text-xl text-white">極光之旅 · 台北信義旗艦沙龍</h3>
+              </div>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-300 mb-6">
+              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/5 border border-white/5">
+                <i class="fa-solid fa-location-dot text-emerald-400 mt-1 text-base"></i>
+                <div>
+                  <div class="font-bold text-white mb-0.5">門市與行前說明會地址</div>
+                  <p>110 台北市信義區松仁路 89 號 12 樓（交易廣場二號 · 捷運市政府站 3 號出口步行 5 分鐘）</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/5 border border-white/5">
+                <i class="fa-regular fa-clock text-amber-400 mt-1 text-base"></i>
+                <div>
+                  <div class="font-bold text-white mb-0.5">營業時間與極光講座時段</div>
+                  <p>週一至週六 10:30 – 20:30（週日採預約制）</p>
+                  <p class="text-xs text-emerald-300 mt-1">每週六 14:30 舉辦「極光攝影與防寒穿搭實體分享會」</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/5 border border-white/5">
+                <i class="fa-solid fa-phone-volume text-cyan-400 mt-1 text-base"></i>
+                <div>
+                  <div class="font-bold text-white mb-0.5">極光旅遊顧問專線</div>
+                  <p class="font-mono text-base text-white">(02) 2720-6650</p>
+                  <p class="text-xs text-slate-400">service@auroratours.tw · 交觀甲字第 8892 號</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stylized Mini Location Card -->
+            <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#050d1d] p-4 mb-6">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                <span><i class="fa-solid fa-compass text-amber-400 mr-1.5"></i>25°02'14.8"N 121°34'06.2"E</span>
+                <a
+                  href="https://maps.google.com/?q=台北市信義區松仁路89號"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-emerald-300 hover:underline flex items-center gap-1"
+                >
+                  <span>開啟 Google 地圖</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+              </div>
+              <div class="h-20 rounded-xl bg-slate-900 flex items-center justify-center">
+                <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian border border-amber-400/40 text-xs text-amber-200">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>台北市信義區松仁路 89 號 12 樓</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Bottom Booking CTA -->
+            <button
+              onclick="openBookingModal()"
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-base transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              <i class="fa-solid fa-calendar-plus"></i>
+              <span>立即線上訂位參加</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/10 bg-[#03060e] py-12 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3.5">
+        <div class="emblem-ring w-12 h-12 shrink-0">
+          <img
+            src="Gemini_Generated_Image_mou1jomou1jomou1.jpg"
+            alt="極光之旅 Aurora Tours"
+            class="emblem-img"
+          />
+        </div>
+        <div>
+          <div class="font-serif font-bold text-lg text-white">極光之旅 Aurora Tours</div>
+          <div class="text-xs text-slate-400">Northern Lights Expedition · 專屬於台灣旅人的極地追光品牌</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 text-center md:text-right space-y-1">
+        <div>地址：台北市信義區松仁路 89 號 12 樓 ｜ 電話：(02) 2720-6650</div>
+        <div>© 2026 極光之旅旅行社股份有限公司 Aurora Tours Co., Ltd. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== INTERACTIVE RESERVATION MODAL (訂位參加視窗) ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80">
+    <div class="surface-card-gold rounded-3xl max-w-lg w-full p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto">
+      <!-- Close Button -->
+      <button
+        onclick="closeBookingModal()"
+        aria-label="關閉訂位視窗"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Form State -->
+      <div id="booking-form-container">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="emblem-ring w-12 h-12 shrink-0">
+            <img src="Gemini_Generated_Image_mou1jomou1jomou1.jpg" alt="極光之旅" class="emblem-img" />
+          </div>
+          <div>
+            <div class="text-xs text-amber-400 font-bold tracking-widest uppercase">EXPEDITION RESERVATION</div>
+            <h3 class="font-serif font-bold text-2xl text-white">極光之旅 · 線上訂位預約</h3>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-5">
+          填寫預約資料後，將為您保留席次 72 小時，並由專屬極光旅遊顧問於 24 小時內與您聯繫確認航班與護照細節。
+        </p>
+
+        <form id="booking-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">選擇開團行程 *</label>
+            <select
+              id="booking-tour"
+              required
+              class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400"
+            >
+              <option value="冰島極光冰川藍洞探險團 (10天7夜)">🇮🇸 冰島極光冰川藍洞探險團 (10天7夜) - NT$ 168,000</option>
+              <option value="芬蘭拉普蘭玻璃極光屋奢華團 (9天6夜)">🇫🇮 芬蘭拉普蘭玻璃極光屋奢華團 (9天6夜) - NT$ 189,000</option>
+              <option value="挪威特羅姆瑟＆羅浮敦峽灣攝影團 (10天7夜)">🇳🇴 挪威特羅姆瑟＆羅浮敦峽灣攝影團 (10天7夜) - NT$ 176,000</option>
+              <option value="阿拉斯加費爾班克斯溫泉極光追獵團 (8天6夜)">🇺🇸 阿拉斯加費爾班克斯溫泉極光追獵團 (8天6夜) - NT$ 145,000</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">預計出發梯次 *</label>
+              <select
+                id="booking-date"
+                required
+                class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400"
+              >
+                <option value="2026-12-18">2026/12/18 (聖誕跨年梯)</option>
+                <option value="2027-01-29">2027/01/29 (農曆春節梯)</option>
+                <option value="2027-02-14">2027/02/14 (情人節極光梯)</option>
+                <option value="2027-03-12">2027/03/12 (春分磁暴梯)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">參加人數 *</label>
+              <select
+                id="booking-guests"
+                required
+                class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400"
+              >
+                <option value="1 位貴賓">1 位貴賓</option>
+                <option value="2 位貴賓" selected>2 位貴賓 (雙人同行)</option>
+                <option value="3 位貴賓">3 位貴賓</option>
+                <option value="4 位以上親友包團">4 位以上親友團</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">聯絡人姓名 *</label>
+              <input
+                type="text"
+                id="booking-name"
+                required
+                placeholder="例如：陳宇翔"
+                class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">行動電話 *</label>
+              <input
+                type="tel"
+                id="booking-phone"
+                required
+                placeholder="0912-345-678"
+                class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">電子信箱 / 備註需求</label>
+            <input
+              type="text"
+              id="booking-note"
+              placeholder="選填：如需要商務艙升等、素食餐飲或台北門市一對一諮詢"
+              class="w-full rounded-xl bg-slate-900 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold text-base transition-colors cursor-pointer mt-2"
+          >
+            確認送出訂位申請
+          </button>
+        </form>
+      </div>
+
+      <!-- Confirmation State -->
+      <div id="booking-success-container" class="hidden text-center py-4">
+        <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="text-xs text-amber-400 font-bold tracking-widest uppercase mb-1">RESERVATION CONFIRMED</div>
+        <h3 class="font-serif font-bold text-2xl text-white mb-2">極光席次保留成功！</h3>
+        <p class="text-sm text-slate-300 mb-5">
+          感謝您的預約，我們已為您建立專屬極光探險檔案，顧問將於 24 小時內致電與您聯繫。
+        </p>
+
+        <div id="booking-summary-box" class="text-left rounded-2xl bg-slate-900 border border-white/10 p-4 text-xs sm:text-sm space-y-2 text-slate-300 mb-6">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button
+          onclick="closeBookingModal()"
+          class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-colors cursor-pointer"
+        >
+          返回極光之旅網站
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS: ULTRA-LIGHT WEBGL + NATIVE RAF SCROLL FLIGHT ==================== -->
+  <script>
+    /**
+     * 1. ULTRA-LIGHTWEIGHT 60FPS WEBGL AURORA SHADER
+     * - Zero expensive fBm/raymarching loops (uses fast analytic sine curtains)
+     * - Renders at 0.5x resolution (4x fewer pixels) and upscales cleanly via GPU
+     * - Automatically pauses requestAnimationFrame when hero leaves viewport via IntersectionObserver
+     */
+    (function initLightweightWebGLAurora() {
+      const canvas = document.getElementById('aurora-canvas');
+      const heroSection = document.getElementById('hero');
+      if (!canvas || !heroSection) return;
+
+      const gl = canvas.getContext('webgl', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'low-power'
+      });
+
+      if (!gl) {
+        canvas.style.background = 'radial-gradient(ellipse at 50% 25%, #064e3b 0%, #1e1b4b 45%, #040812 90%)';
+        return;
+      }
+
+      const vertexShaderSource = `
+        attribute vec2 a_pos;
+        void main() {
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      // Single-pass analytic wave shader (O(1) complexity per pixel)
+      const fragmentShaderSource = `
+        precision mediump float;
+        uniform vec2 u_res;
+        uniform float u_time;
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / u_res;
+          float aspect = u_res.x / max(u_res.y, 1.0);
+          vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
+
+          // Deep Arctic Midnight Sky
+          vec3 col = mix(vec3(0.02, 0.045, 0.095), vec3(0.01, 0.02, 0.05), uv.y);
+
+          float t = u_time * 0.45;
+
+          // Curtain 1 (Emerald Green Primary Ribbon)
+          float w1 = sin(p.x * 3.1 + t) * 0.14 + sin(p.x * 6.4 - t * 0.8) * 0.06;
+          float d1 = abs(p.y - (0.58 + w1));
+          float streak1 = 0.65 + 0.35 * sin(p.x * 24.0 + t * 2.2);
+          float band1 = exp(-d1 * 11.0) * streak1 * smoothstep(0.18, 0.45, uv.y);
+
+          // Curtain 2 (Cyan & Violet Upper Ribbon)
+          float w2 = cos(p.x * 2.5 - t * 0.7) * 0.16 + sin(p.x * 5.2 + t * 1.1) * 0.05;
+          float d2 = abs(p.y - (0.70 + w2));
+          float streak2 = 0.65 + 0.35 * cos(p.x * 19.0 - t * 1.8);
+          float band2 = exp(-d2 * 10.0) * streak2 * smoothstep(0.25, 0.55, uv.y);
+
+          vec3 emerald = vec3(0.06, 0.85, 0.52);
+          vec3 teal    = vec3(0.05, 0.72, 0.85);
+          vec3 violet  = vec3(0.54, 0.30, 0.92);
+
+          col += mix(emerald, teal, smoothstep(0.45, 0.75, uv.y)) * band1 * 0.85;
+          col += mix(teal, violet, smoothstep(0.55, 0.88, uv.y)) * band2 * 0.75;
+
+          // Crisp Snow Mountain Silhouette at Bottom
+          float ridge = 0.09 + 0.05 * sin(uv.x * 8.0 + 0.6) + 0.022 * sin(uv.x * 19.0);
+          float mtn = smoothstep(ridge + 0.008, ridge - 0.004, uv.y);
+          col = mix(col, vec3(0.015, 0.032, 0.065), mtn);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function createShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      }
+
+      const vs = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+      const fs = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+      if (!vs || !fs) return;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      const posLoc = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const resLoc = gl.getUniformLocation(prog, 'u_res');
+      const timeLoc = gl.getUniformLocation(prog, 'u_time');
+
+      function resize() {
+        // Render at 0.5x scale for effortless 60fps on any laptop/integrated GPU
+        const w = Math.max(1, Math.floor(canvas.clientWidth * 0.5));
+        const h = Math.max(1, Math.floor(canvas.clientHeight * 0.5));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+
+      let rafId = null;
+      let isHeroVisible = true;
+      const startTime = performance.now();
+
+      function render(now) {
+        if (!isHeroVisible) {
+          rafId = null;
+          return;
+        }
+        gl.uniform2f(resLoc, canvas.width, canvas.height);
+        gl.uniform1f(timeLoc, (now - startTime) * 0.001);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        rafId = requestAnimationFrame(render);
+      }
+
+      // Pause WebGL completely when user scrolls past Hero section
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isHeroVisible = entry.isIntersecting;
+          if (isHeroVisible && !rafId) {
+            rafId = requestAnimationFrame(render);
+          }
+        });
+      }, { threshold: 0.02 });
+
+      observer.observe(heroSection);
+      rafId = requestAnimationFrame(render);
+    })();
+
+
+    /**
+     * 2. NATIVE REQUESTANIMATIONFRAME SCROLL FLIGHT JOURNEY (一鏡到底 · ZERO LIBRARY OVERHEAD)
+     * Uses throttled scroll listener + rAF to smoothly animate the plane along the SVG path.
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const track = document.getElementById('flight-scroll-track');
+      const activePath = document.getElementById('flight-route-active');
+      const planeMarker = document.getElementById('airplane-marker');
+      const progressBar = document.getElementById('flight-progress-bar');
+
+      const hudRoute = document.getElementById('hud-route');
+      const hudLat = document.getElementById('hud-lat');
+      const hudKp = document.getElementById('hud-kp');
+      const hudKm = document.getElementById('hud-km');
+
+      const stageBadge = document.getElementById('stage-badge');
+      const stageDistance = document.getElementById('stage-distance');
+      const stageTitle = document.getElementById('stage-title');
+      const stageDesc = document.getElementById('stage-desc');
+
+      const wpMid = document.getElementById('wp-mid');
+      const wpIceland = document.getElementById('wp-iceland');
+      const wpNordic = document.getElementById('wp-nordic');
+      const wpAlaska = document.getElementById('wp-alaska');
+
+      if (track && activePath && planeMarker) {
+        const totalLength = activePath.getTotalLength();
+        activePath.style.strokeDasharray = totalLength;
+        activePath.style.strokeDashoffset = totalLength;
+
+        const stages = [
+          {
+            threshold: 0,
+            badge: 'STAGE 01 / 04 · 啟程',
+            dist: '航程 0 KM · 台北桃園機場 TPE',
+            route: 'TPE 台北桃園 → 爬升向北極星',
+            kp: 'KP 2.0 (亞熱帶夜空)',
+            title: '從溫暖的台灣島嶼出發，向北極星航行',
+            desc: '背上行囊，告別亞熱帶的潮濕夜色。極光之旅專業領隊已為您備妥極地防寒裝備清單與最佳轉機銜接，飛機正爬升進入平流層，朝向北緯 66.5 度極光帶邁進。'
+          },
+          {
+            threshold: 0.28,
+            badge: 'STAGE 02 / 04 · 跨越歐亞',
+            dist: '航程 4,600 KM · 西伯利亞極地航道',
+            route: '飛越歐亞大陸 → 逼近北緯 60°',
+            kp: 'KP 4.5 (磁場活躍區)',
+            title: '穿越高緯度平流層，窗外星河漸次清晰',
+            desc: '航機沿著大圓航線向西北方延伸，地表城市燈火逐漸退去，取而代之的是無邊無際的銀白凍原與冰封河道，距離極光橢圓帶僅剩最後一段航程。'
+          },
+          {
+            threshold: 0.56,
+            badge: 'STAGE 03 / 04 · 抵達北歐極光帶',
+            dist: '航程 8,850 KM · 冰島 / 挪威 / 芬蘭',
+            route: '抵達北緯 66.5° 極光核心區',
+            kp: 'KP 6.8 (強烈極光爆發)',
+            title: '踏入冰島冰川與北歐拉普蘭的翡翠光幕下',
+            desc: '歡迎來到歐若拉的故鄉！無論是冰島藍冰洞外的綠色光弧、挪威羅浮敦峽灣的極光倒影，或芬蘭玻璃極光屋的星空頂篷，極地追光車隊已就位待命。'
+          },
+          {
+            threshold: 0.84,
+            badge: 'STAGE 04 / 04 · 橫跨極圈環線',
+            dist: '航程 10,400 KM · 阿拉斯加費爾班克斯',
+            route: '北極圈極光帶全線貫通',
+            kp: 'KP 7.5 (極光舞動巔峰)',
+            title: '從冰島到阿拉斯加，四大極光聖地任您遨遊',
+            desc: '跨越白令海直抵世界極光之都費爾班克斯，在露天珍娜溫泉中仰望漫天飛舞的綠紫極光。您與極光的距離，只差一張機票與一次勇敢出發。'
+          }
+        ];
+
+        let currentStageIdx = -1;
+        let ticking = false;
+
+        function updateFlightScroll() {
+          ticking = false;
+          const rect = track.getBoundingClientRect();
+          const scrollableDistance = rect.height - window.innerHeight;
+          if (scrollableDistance <= 0) return;
+
+          const rawProgress = -rect.top / scrollableDistance;
+          const p = Math.min(1, Math.max(0, rawProgress));
+
+          const drawLength = totalLength * p;
+          activePath.style.strokeDashoffset = totalLength - drawLength;
+
+          const pt = activePath.getPointAtLength(drawLength);
+          const ptAhead = activePath.getPointAtLength(Math.min(totalLength, drawLength + 2));
+          const ptBehind = activePath.getPointAtLength(Math.max(0, drawLength - 2));
+          const angleDeg = (Math.atan2(ptAhead.y - ptBehind.y, ptAhead.x - ptBehind.x) * 180) / Math.PI;
+
+          planeMarker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`);
+
+          if (progressBar) progressBar.style.width = `${Math.round(p * 100)}%`;
+          if (hudKm) hudKm.textContent = `${Math.round(p * 10420).toLocaleString()} km`;
+          if (hudLat) hudLat.textContent = `${(25.07 + p * 44.57).toFixed(2)}° N`;
+
+          if (wpMid) wpMid.style.opacity = p >= 0.25 ? '1' : '0.35';
+          if (wpIceland) wpIceland.style.opacity = p >= 0.52 ? '1' : '0.35';
+          if (wpNordic) wpNordic.style.opacity = p >= 0.72 ? '1' : '0.35';
+          if (wpAlaska) wpAlaska.style.opacity = p >= 0.90 ? '1' : '0.35';
+
+          let activeIdx = 0;
+          for (let i = stages.length - 1; i >= 0; i--) {
+            if (p >= stages[i].threshold) {
+              activeIdx = i;
+              break;
+            }
+          }
+
+          if (activeIdx !== currentStageIdx) {
+            currentStageIdx = activeIdx;
+            const st = stages[activeIdx];
+            stageBadge.textContent = st.badge;
+            stageDistance.textContent = st.dist;
+            stageTitle.textContent = st.title;
+            stageDesc.textContent = st.desc;
+            hudRoute.textContent = st.route;
+            hudKp.textContent = st.kp;
+          }
+        }
+
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            requestAnimationFrame(updateFlightScroll);
+            ticking = true;
+          }
+        }, { passive: true });
+
+        updateFlightScroll();
+      }
+
+      // Schedule Filter Tabs Logic
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const scheduleItems = document.querySelectorAll('.schedule-item');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+
+          filterButtons.forEach((b) => {
+            b.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
+            b.classList.add('bg-white/5', 'text-slate-300', 'font-medium');
+          });
+          btn.classList.remove('bg-white/5', 'text-slate-300', 'font-medium');
+          btn.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+
+          scheduleItems.forEach((item) => {
+            const dest = item.getAttribute('data-dest');
+            item.style.display = (filter === 'all' || dest === filter) ? 'flex' : 'none';
+          });
+        });
+      });
+
+      // Mobile Navigation Toggle
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+      }
+
+      // Booking Form Submission Handler
+      const bookingForm = document.getElementById('booking-form');
+      if (bookingForm) {
+        bookingForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const tour = document.getElementById('booking-tour').value;
+          const date = document.getElementById('booking-date').value;
+          const guests = document.getElementById('booking-guests').value;
+          const name = document.getElementById('booking-name').value.trim();
+          const phone = document.getElementById('booking-phone').value.trim();
+          const note = document.getElementById('booking-note').value.trim() || '無特殊備註';
+
+          const refCode = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+
+          const summaryBox = document.getElementById('booking-summary-box');
+          summaryBox.innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">預約編號：</span><span class="font-mono font-bold text-amber-300">${refCode}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">預約行程：</span><span class="text-white font-medium text-right">${tour}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">出發梯次：</span><span class="font-mono text-emerald-300">${date}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">參加人數：</span><span class="text-white">${guests}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">聯絡貴賓：</span><span class="text-white">${name} (${phone})</span></div>
+            <div class="pt-1 border-t border-white/10 text-xs text-slate-400">備註：${note}</div>
+          `;
+
+          document.getElementById('booking-form-container').classList.add('hidden');
+          document.getElementById('booking-success-container').classList.remove('hidden');
+        });
+      }
+    });
+
+    /**
+     * 3. GLOBAL BOOKING MODAL CONTROLS
+     */
+    function openBookingModal(preselectedTour, preselectedDate) {
+      const modal = document.getElementById('booking-modal');
+      const formContainer = document.getElementById('booking-form-container');
+      const successContainer = document.getElementById('booking-success-container');
+      const tourSelect = document.getElementById('booking-tour');
+      const dateSelect = document.getElementById('booking-date');
+
+      if (!modal) return;
+
+      formContainer.classList.remove('hidden');
+      successContainer.classList.add('hidden');
+
+      if (preselectedTour && tourSelect) {
+        tourSelect.value = preselectedTour;
+      }
+      if (preselectedDate && dateSelect) {
+        dateSelect.value = preselectedDate;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('booking-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'booking-modal') {
+        closeBookingModal();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBookingModal();
+    });
+  </script>
+</body>
+</html>
